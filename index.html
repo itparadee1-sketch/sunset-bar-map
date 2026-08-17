@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบผังโต๊ะอาหาร - Sunset Bar</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      color: #1f2937;
+    }
+    
+    .control-panel {
+      background: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-checkin { background-color: #ef4444; color: white; }
+    .btn-checkin:hover { background-color: #dc2626; }
+
+    .btn-checkout { background-color: #ffffff; border: 1px solid #d1d5db; color: #374151; }
+    .btn-checkout:hover { background-color: #f3f4f6; }
+
+    .map-container {
+      position: relative;
+      display: inline-block;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .map-image {
+      display: block;
+      width: 1000px;
+      height: auto;
+    }
+
+    .table-btn {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #000;
+      font-weight: bold;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, background-color 0.2s;
+      user-select: none;
+    }
+
+    .table-btn:hover {
+      transform: translate(-50%, -50%) scale(1.15);
+      z-index: 10;
+    }
+
+    .active {
+      box-shadow: 0 0 0 4px #3b82f6;
+      z-index: 20;
+    }
+
+    /* ตำแหน่งพิกัดโต๊ะ T.1 - T.36 */
+    #t1  { top: 93.5%; left: 63.8%; }
+    #t2  { top: 93.5%; left: 55.8%; }
+    #t3  { top: 93.5%; left: 48.1%; }
+    #t4  { top: 91.5%; left: 39.8%; }
+    #t5  { top: 88.5%; left: 31.8%; }
+    #t6  { top: 85.5%; left: 25.3%; }
+    #t7  { top: 91.0%; left: 17.8%; }
+    #t8  { top: 94.0%; left: 13.9%; }
+    #t9  { top: 88.0%; left: 11.7%; }
+    #t9b { top: 70.0%; left: 7.6%; }
+    #t10 { top: 76.0%; left: 11.6%; }
+    #t11 { top: 60.0%; left: 4.3%; }
+    #t12 { top: 49.0%; left: 2.3%; }
+    #t13 { top: 35.0%; left: 11.2%; }
+    #t14 { top: 49.5%; left: 16.5%; }
+    #t15 { top: 61.0%; left: 26.0%; }
+    #t16 { top: 67.5%; left: 32.3%; }
+    #t17 { top: 73.0%; left: 39.7%; }
+    #t18 { top: 75.5%; left: 49.7%; }
+    #t19 { top: 73.5%; left: 64.9%; }
+    #t20 { top: 52.0%; left: 43.1%; }
+    #t21 { top: 45.0%; left: 30.6%; }
+    #t22 { top: 35.0%; left: 34.6%; }
+    #t23 { top: 26.0%; left: 30.6%; }
+    #t24 { top: 24.0%; left: 22.8%; }
+    #t25 { top: 7.0%;  left: 19.1%; }
+    #t26 { top: 7.0%;  left: 27.2%; }
+    #t27 { top: 25.0%; left: 66.2%; }
+    #t28 { top: 41.0%; left: 66.2%; }
+    #t29 { top: 44.0%; left: 71.9%; }
+    #t30 { top: 29.5%; left: 71.9%; }
+    #t31 { top: 13.5%; left: 71.9%; }
+    #t32 { top: 69.5%; left: 73.6%; }
+    #t33 { top: 69.0%; left: 91.8%; }
+    #t34 { top: 46.5%; left: 91.8%; }
+    #t35 { top: 32.0%; left: 91.8%; }
+    #t36 { top: 18.5%; left: 91.8%; }
+
+  </style>
+</head>
+<body>
+
+  <h1>ระบบจัดการโต๊ะอาหาร - Sunset Bar</h1>
+
+  <div class="control-panel">
+    <span>โต๊ะที่เลือก: <strong id="selected-label">T.1</strong></span>
+    <button class="btn btn-checkin" onclick="checkIn()">Check In (สีแดง)</button>
+    <button class="btn btn-checkout" onclick="checkOut()">Check Out (สีขาว)</button>
+  </div>
+
+  <div class="map-container">
+    <img src="SunsetBar.png" alt="Sunset Bar Floor Plan" class="map-image">
+
+    <div id="t1"  class="table-btn active" onclick="selectTable('t1', 'T.1')">T.1</div>
+    <div id="t2"  class="table-btn" onclick="selectTable('t2', 'T.2')">T.2</div>
+    <div id="t3"  class="table-btn" onclick="selectTable('t3', 'T.3')">T.3</div>
+    <div id="t4"  class="table-btn" onclick="selectTable('t4', 'T.4')">T.4</div>
+    <div id="t5"  class="table-btn" onclick="selectTable('t5', 'T.5')">T.5</div>
+    <div id="t6"  class="table-btn" onclick="selectTable('t6', 'T.6')">T.6</div>
+    <div id="t7"  class="table-btn" onclick="selectTable('t7', 'T.7')">T.7</div>
+    <div id="t8"  class="table-btn" onclick="selectTable('t8', 'T.8')">T.8</div>
+    <div id="t9"  class="table-btn" onclick="selectTable('t9', 'T.9')">T.9</div>
+    <div id="t9b" class="table-btn" onclick="selectTable('t9b', 'T.9')">T.9</div>
+    <div id="t10" class="table-btn" onclick="selectTable('t10', 'T.10')">T.10</div>
+    <div id="t11" class="table-btn" onclick="selectTable('t11', 'T.11')">T.11</div>
+    <div id="t12" class="table-btn" onclick="selectTable('t12', 'T.12')">T.12</div>
+    <div id="t13" class="table-btn" onclick="selectTable('t13', 'T.13')">T.13</div>
+    <div id="t14" class="table-btn" onclick="selectTable('t14', 'T.14')">T.14</div>
+    <div id="t15" class="table-btn" onclick="selectTable('t15', 'T.15')">T.15</div>
+    <div id="t16" class="table-btn" onclick="selectTable('t16', 'T.16')">T.16</div>
+    <div id="t17" class="table-btn" onclick="selectTable('t17', 'T.17')">T.17</div>
+    <div id="t18" class="table-btn" onclick="selectTable('t18', 'T.18')">T.18</div>
+    <div id="t19" class="table-btn" onclick="selectTable('t19', 'T.19')">T.19</div>
+    <div id="t20" class="table-btn" onclick="selectTable('t20', 'T.20')">T.20</div>
+    <div id="t21" class="table-btn" onclick="selectTable('t21', 'T.21')">T.21</div>
+    <div id="t22" class="table-btn" onclick="selectTable('t22', 'T.22')">T.22</div>
+    <div id="t23" class="table-btn" onclick="selectTable('t23', 'T.23')">T.23</div>
+    <div id="t24" class="table-btn" onclick="selectTable('t24', 'T.24')">T.24</div>
+    <div id="t25" class="table-btn" onclick="selectTable('t25', 'T.25')">T.25</div>
+    <div id="t26" class="table-btn" onclick="selectTable('t26', 'T.26')">T.26</div>
+    <div id="t27" class="table-btn" onclick="selectTable('t27', 'T.27')">T.27</div>
+    <div id="t28" class="table-btn" onclick="selectTable('t28', 'T.28')">T.28</div>
+    <div id="t29" class="table-btn" onclick="selectTable('t29', 'T.29')">T.29</div>
+    <div id="t30" class="table-btn" onclick="selectTable('t30', 'T.30')">T.30</div>
+    <div id="t31" class="table-btn" onclick="selectTable('t31', 'T.31')">T.31</div>
+    <div id="t32" class="table-btn" onclick="selectTable('t32', 'T.32')">T.32</div>
+    <div id="t33" class="table-btn" onclick="selectTable('t33', 'T.33')">T.33</div>
+    <div id="t34" class="table-btn" onclick="selectTable('t34', 'T.34')">T.34</div>
+    <div id="t35" class="table-btn" onclick="selectTable('t35', 'T.35')">T.35</div>
+    <div id="t36" class="table-btn" onclick="selectTable('t36', 'T.36')">T.36</div>
+  </div>
+
+  <script>
+    let currentSelectedId = 't1';
+
+    function selectTable(id, name) {
+      const prevElement = document.getElementById(currentSelectedId);
+      if (prevElement) prevElement.classList.remove('active');
+      
+      currentSelectedId = id;
+      const currentElement = document.getElementById(id);
+      if (currentElement) currentElement.classList.add('active');
+      
+      document.getElementById('selected-label').innerText = name;
+    }
+
+    function checkIn() {
+      const element = document.getElementById(currentSelectedId);
+      if (element) {
+        element.style.backgroundColor = '#ef4444';
+        element.style.color = '#ffffff';
+      }
+    }
+
+    function checkOut() {
+      const element = document.getElementById(currentSelectedId);
+      if (element) {
+        element.style.backgroundColor = '#ffffff';
+        element.style.color = '#000000';
+      }
+    }
+  </script>
+
+</body>
+</html>
